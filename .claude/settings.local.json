@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(claude --version)",
+      "PowerShell(Get-Command claude -ErrorAction SilentlyContinue)",
+      "Bash(gh --version)",
+      "Bash(curl -s \"https://api.github.com/repos/anthropics/claude-code/contents/plugins/frontend-design\")",
+      "Bash(curl -s \"https://api.github.com/repos/anthropics/claude-code/contents/plugins/frontend-design/.claude-plugin\")",
+      "Bash(curl -s \"https://api.github.com/repos/anthropics/claude-code/contents/plugins/frontend-design/skills/frontend-design\")",
+      "Bash(curl -s \"https://raw.githubusercontent.com/anthropics/claude-code/main/plugins/frontend-design/.claude-plugin/plugin.json\")",
+      "Bash(curl -s \"https://raw.githubusercontent.com/anthropics/claude-code/main/plugins/frontend-design/README.md\")",
+      "Bash(mkdir -p ~/.claude/skills/frontend-design)",
+      "Bash(curl -s \"https://raw.githubusercontent.com/anthropics/claude-code/main/plugins/frontend-design/skills/frontend-design/SKILL.md\" -o ~/.claude/skills/frontend-design/SKILL.md)",
+      "Read(//c/Users/brunna/.claude/skills/frontend-design/**)",
+      "Bash(curl -s \"https://api.github.com/repos/anthropics/claude-code/contents/\")"
+    ]
+  }
+}
