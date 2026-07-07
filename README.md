@@ -9,7 +9,7 @@ Não há build nem instalação. Basta abrir `index.html` diretamente no navegad
 ## Módulos disponíveis
 
 - **Sorteio de Números** — sorteia N números dentro de um intervalo [min, max], com ou sem repetição. O resultado é revelado um número por vez (botão "Revelar próximo número"), com "Modo suspense" opcional (contagem regressiva 3-2-1 antes de cada revelação). Implementado.
-- **Sorteio de Nomes**, **Sorteio de Times/Grupos**, **Rifa Online** — previstos na arquitetura (aparecem como "Em breve" na tela inicial), ainda não implementados.
+- **Sorteio de Nomes** — o usuário cola uma lista de nomes (um por linha); linhas vazias, espaços extras e duplicados são removidos automaticamente. Sorteia N nomes da lista, com ou sem repetição, com a mesma revelação progressiva e "Modo suspense" do sorteio de números, além de um botão para reiniciar o sorteio a qualquer momento. Implementado.
 
 ## Arquitetura
 
@@ -27,7 +27,8 @@ novo-sistema/
 │   │   └── router.js       # roteamento client-side simples (baseado em hash)
 │   ├── sorteios/
 │   │   ├── registry.js     # registro central dos tipos de sorteio disponíveis
-│   │   └── numeros.js      # módulo do Sorteio de Números (form + execução + resultado)
+│   │   ├── numeros.js      # módulo do Sorteio de Números (form + execução + resultado)
+│   │   └── nomes.js        # módulo do Sorteio de Nomes (form + execução + resultado)
 │   └── app.js              # inicialização: liga o registro de sorteios ao router
 └── README.md
 ```
@@ -51,7 +52,4 @@ Se no futuro o projeto crescer e for adotado Node.js, a migração para um bundl
 
 ## Roadmap sugerido
 
-- Sorteio de Nomes (lista de participantes, com opção de remover sorteados a cada rodada)
-- Sorteio de Times/Grupos (divisão aleatória em N grupos)
-- Rifa Online (geração e sorteio de números de rifa)
 - Página de verificação/transparência (permitir conferir que o resultado não foi manipulado, ex. exibindo o timestamp e método de geração)

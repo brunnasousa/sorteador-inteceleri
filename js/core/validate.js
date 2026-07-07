@@ -27,5 +27,26 @@ window.App.validate = (function () {
     return erros;
   }
 
-  return { validarSorteioNumeros };
+  function validarSorteioNomes({ nomes, quantidade, permiteRepeticao }) {
+    const erros = [];
+
+    if (nomes.length === 0) {
+      erros.push('Digite pelo menos um nome, um por linha.');
+    }
+
+    if (!Number.isInteger(quantidade) || quantidade < 1) {
+      erros.push('A quantidade de nomes a sortear deve ser um número inteiro maior que zero.');
+    }
+
+    if (erros.length === 0 && !permiteRepeticao && quantidade > nomes.length) {
+      erros.push(
+        `Não é possível sortear ${quantidade} nomes sem repetição com apenas ${nomes.length} nome(s) na lista. ` +
+        `Reduza a quantidade, adicione mais nomes ou permita repetição.`
+      );
+    }
+
+    return erros;
+  }
+
+  return { validarSorteioNumeros, validarSorteioNomes };
 })();

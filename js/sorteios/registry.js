@@ -16,22 +16,9 @@ window.App.sorteios = [
   {
     id: 'nomes',
     nome: 'Sorteio de Nomes',
-    descricao: 'Sorteie um ou mais nomes de uma lista de participantes.',
+    descricao: 'Cole uma lista de nomes e sorteie participantes de forma rápida.',
     icone: '📝',
-    disponivel: false,
-  },
-  {
-    id: 'times',
-    nome: 'Sorteio de Times / Grupos',
-    descricao: 'Divida uma lista de participantes em grupos aleatórios.',
-    icone: '👥',
-    disponivel: false,
-  },
-  {
-    id: 'rifa',
-    nome: 'Rifa Online',
-    descricao: 'Gere e sorteie números de rifa entre participantes.',
-    icone: '🎟️',
-    disponivel: false,
+    disponivel: true,
+    render: (container) => App.sorteioNomes.render(container),
   },
 ];

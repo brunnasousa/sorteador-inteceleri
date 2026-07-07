@@ -49,5 +49,22 @@ window.App.random = (function () {
     return Array.from(resultado);
   }
 
-  return { randomInt, sortearComRepeticao, sortearSemRepeticao };
+  function sortearItens(itens, quantidade, comRepeticao) {
+    if (comRepeticao) {
+      const resultado = [];
+      for (let i = 0; i < quantidade; i++) {
+        resultado.push(itens[randomInt(0, itens.length - 1)]);
+      }
+      return resultado;
+    }
+
+    const copia = itens.slice();
+    for (let i = copia.length - 1; i > 0; i--) {
+      const j = randomInt(0, i);
+      [copia[i], copia[j]] = [copia[j], copia[i]];
+    }
+    return copia.slice(0, quantidade);
+  }
+
+  return { randomInt, sortearComRepeticao, sortearSemRepeticao, sortearItens };
 })();

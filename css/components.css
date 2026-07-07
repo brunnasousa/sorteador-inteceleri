@@ -172,6 +172,25 @@
   box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
 }
 
+.campo textarea {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-size: 1rem;
+  font-family: inherit;
+  width: 100%;
+  resize: vertical;
+  min-height: 140px;
+}
+
+.campo textarea:focus {
+  outline: none;
+  border-color: var(--cor-primaria);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+}
+
 .campo-grupo {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -359,6 +378,49 @@
   transform: scale(0.4) rotate(-8deg);
 }
 
+.nome-revelado {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: clamp(160px, 60vw, 320px);
+  max-width: 100%;
+  padding: 18px 26px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--cor-primaria), var(--cor-secundaria));
+  color: #fff;
+  font-weight: 800;
+  font-size: clamp(1.25rem, 5vw, 1.7rem);
+  text-align: center;
+  word-break: break-word;
+  box-shadow: var(--sombra);
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.nome-revelado--entrando {
+  opacity: 0;
+  transform: scale(0.85);
+}
+
+.botao-reiniciar {
+  display: block;
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--cor-texto-suave);
+  font-size: 0.85rem;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 4px 0;
+  margin: 0 0 12px;
+  text-align: center;
+}
+
+.botao-reiniciar:hover {
+  color: var(--cor-primaria);
+}
+
 .contagem-regressiva {
   display: flex;
   flex-direction: column;
@@ -403,13 +465,16 @@
   align-items: center;
   justify-content: center;
   min-width: 44px;
-  height: 44px;
-  padding: 0 10px;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 14px;
   border-radius: 999px;
   background: linear-gradient(135deg, var(--cor-primaria), var(--cor-secundaria));
   color: #fff;
   font-weight: 700;
   font-size: 1rem;
+  word-break: break-word;
+  text-align: center;
 }
 
 .chip--nova {
@@ -483,6 +548,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .numero-revelado,
+  .nome-revelado,
   .contagem-regressiva__numero,
   .chip--nova,
   .card-sorteio,

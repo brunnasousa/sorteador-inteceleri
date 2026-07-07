@@ -108,6 +108,11 @@ window.App.sorteioNumeros = (function () {
       processando: false,
     };
 
+    // Token de identidade: se um novo sorteio for iniciado (reenvio do formulário) enquanto
+    // este ainda está revelando, resultadoEl._sorteioAtual passa a apontar para o novo estado,
+    // e a revelação antiga (parada no meio de uma contagem regressiva) sabe que deve parar.
+    resultadoEl._sorteioAtual = estado;
+
     resultadoEl.hidden = false;
     resultadoEl.innerHTML = `
       <h2>Resultado</h2>
@@ -122,6 +127,7 @@ window.App.sorteioNumeros = (function () {
   }
 
   async function revelarProximo(resultadoEl, estado) {
+    if (resultadoEl._sorteioAtual !== estado) return;
     if (estado.processando || estado.revelados.length >= estado.numeros.length) return;
 
     estado.processando = true;
@@ -138,6 +144,7 @@ window.App.sorteioNumeros = (function () {
           </div>
         `;
         await esperar(600);
+        if (resultadoEl._sorteioAtual !== estado) return;
       }
     }
 
