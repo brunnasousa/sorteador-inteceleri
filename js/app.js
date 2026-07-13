@@ -5,8 +5,7 @@
     app.innerHTML = `
       <section class="hero">
         ${App.marca.renderLogo()}
-        <span class="hero__eyebrow">Sorteios na sala de aula</span>
-        <h1>Sorteador do Matematicando - Inteceleri</h1>
+        <h1>Sorteador do Matematicando</h1>
       </section>
       <section class="grid-sorteios">
         ${App.sorteios.map((s) => `
