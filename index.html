@@ -3,21 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sorteios Online</title>
+  <meta name="color-scheme" content="light dark">
+  <title>Sorteador da Inteceleri</title>
+
+  <!-- Aplica o tema salvo antes da pintura, evitando "flash" -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('tema');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
 </head>
 <body>
   <header class="topo">
-    <div class="topo__marca">🎲 Sorteios Online</div>
+    <div class="topo__conteudo">
+      <a class="topo__marca" href="#/">
+        <span class="topo__marca-icone" aria-hidden="true">🎲</span>
+        Sorteador da Inteceleri
+      </a>
+      <button type="button" class="alternador-tema" data-alternar-tema aria-label="Alternar entre tema claro e escuro">
+        <span class="alternador-tema__icone alternador-tema__icone--sol" aria-hidden="true">☀️</span>
+        <span class="alternador-tema__icone alternador-tema__icone--lua" aria-hidden="true">🌙</span>
+        <span class="alternador-tema__bolinha" aria-hidden="true"></span>
+      </button>
+    </div>
   </header>
 
   <main id="app" class="container"></main>
 
   <footer class="rodape">
-    <p>Todos os sorteios rodam localmente no seu navegador. Nenhum dado é enviado a servidores.</p>
+    <p>Feito pelo Time Técnico da Inteceleri</p>
   </footer>
 
+  <script src="js/core/tema.js"></script>
   <script src="js/core/random.js"></script>
   <script src="js/core/validate.js"></script>
   <script src="js/core/share.js"></script>
