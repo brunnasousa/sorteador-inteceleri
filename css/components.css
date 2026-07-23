@@ -156,30 +156,74 @@
 }
 
 .layout-sorteio {
-  display: grid;
-  grid-template-columns: 1fr;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   gap: 24px;
-  justify-items: center;
 }
 
-.coluna-config,
 .coluna-resultado {
   width: 100%;
   max-width: 480px;
 }
 
-@media (min-width: 901px) {
-  .layout-sorteio {
-    grid-template-columns: minmax(320px, 400px) minmax(360px, 520px);
-    justify-items: stretch;
-    align-items: start;
-    gap: 32px;
-  }
+/* O painel de configurações é um <dialog>: renderizado inline (centralizado,
+   igual a uma coluna comum) antes do sorteio; ao iniciar o sorteio ele é
+   fechado (dialog.close()) e reaberto como modal de verdade (dialog.showModal())
+   quando o botão de engrenagem é clicado. */
+.painel-config[open] {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+}
 
-  .coluna-config,
-  .coluna-resultado {
-    max-width: none;
-  }
+.painel-config:modal {
+  margin: auto;
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  overflow: auto;
+}
+
+.painel-config::backdrop {
+  background: rgba(12, 13, 24, 0.6);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.botao-config-flutuante {
+  position: fixed;
+  top: 76px;
+  right: clamp(16px, 4vw, 24px);
+  z-index: 40;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--cor-borda-forte);
+  background: var(--cor-superficie);
+  box-shadow: var(--sombra);
+  color: var(--cor-texto);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.botao-config-flutuante:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-forte);
+  border-color: var(--cor-primaria);
+}
+
+.botao-config-flutuante:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
 }
 
 .form-sorteio {

@@ -37,7 +37,7 @@ window.App.sorteioNomes = (function () {
       <p class="descricao-sorteio">Cole ou digite a lista de participantes e sorteie um ou mais nomes.</p>
 
       <div class="layout-sorteio">
-        <div class="coluna-config">
+        <dialog id="painel-config-nomes" class="painel-config" open>
           <form id="form-nomes" class="form-sorteio" novalidate>
             <div class="campo">
               <label for="lista-nomes">Lista de nomes</label>
@@ -74,17 +74,25 @@ window.App.sorteioNomes = (function () {
 
             <button type="submit" class="botao-primario">Sortear</button>
           </form>
-        </div>
+        </dialog>
 
         <div class="coluna-resultado">
           <div id="resultado" class="resultado" hidden></div>
         </div>
       </div>
+
+      <button type="button" class="botao-config-flutuante" id="btn-abrir-config-nomes" hidden aria-label="Abrir configurações do sorteio">⚙️</button>
     `;
 
     const form = container.querySelector('#form-nomes');
     const errosEl = container.querySelector('#erros');
     const resultadoEl = container.querySelector('#resultado');
+    const painelConfig = container.querySelector('#painel-config-nomes');
+    const btnAbrirConfig = container.querySelector('#btn-abrir-config-nomes');
+
+    btnAbrirConfig.addEventListener('click', () => {
+      painelConfig.showModal();
+    });
 
     form.addEventListener('submit', (evento) => {
       evento.preventDefault();
@@ -105,15 +113,20 @@ window.App.sorteioNomes = (function () {
 
       errosEl.hidden = true;
 
+      // Sorteio iniciado: o painel de configurações sai do centro (fecha o dialog)
+      // e o botão de engrenagem passa a permitir reabri-lo como modal.
+      painelConfig.close();
+      btnAbrirConfig.hidden = false;
+
       // O sorteio inteiro é calculado de uma vez (mesmo motor criptograficamente seguro);
       // apenas a exibição na tela acontece aos poucos, conforme o usuário revela cada nome.
       const nomesSorteados = App.random.sortearItens(nomes, quantidade, permiteRepeticao);
 
-      iniciarRevelacao(resultadoEl, nomesSorteados, suspenseAtivo);
+      iniciarRevelacao(resultadoEl, nomesSorteados, suspenseAtivo, painelConfig, btnAbrirConfig);
     });
   }
 
-  function iniciarRevelacao(resultadoEl, itensSorteados, suspenseAtivo) {
+  function iniciarRevelacao(resultadoEl, itensSorteados, suspenseAtivo, painelConfig, btnAbrirConfig) {
     const estado = {
       itens: itensSorteados,
       revelados: [],
@@ -140,6 +153,11 @@ window.App.sorteioNomes = (function () {
       resultadoEl._sorteioAtual = null;
       resultadoEl.hidden = true;
       resultadoEl.innerHTML = '';
+
+      // Volta ao estado inicial: painel de configurações centralizado na tela
+      // novamente, e o botão de engrenagem some até um novo sorteio começar.
+      btnAbrirConfig.hidden = true;
+      painelConfig.show();
     });
 
     atualizarProgresso(resultadoEl, estado);
