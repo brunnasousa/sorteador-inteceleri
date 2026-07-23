@@ -71,6 +71,17 @@ window.App.sorteioNomes = (function () {
               </span>
             </label>
 
+            <label class="campo-toggle">
+              <span class="campo-toggle__texto">
+                <span class="campo-toggle__titulo">Ocultar nome até revelar</span>
+                <span class="campo-toggle__ajuda">Mostra apenas o número da posição sorteada; um botão de olho revela o nome ao ser clicado</span>
+              </span>
+              <span class="toggle-switch">
+                <input type="checkbox" id="ocultar-nome-nomes" class="toggle-switch__input">
+                <span class="toggle-switch__trilho"><span class="toggle-switch__bolinha"></span></span>
+              </span>
+            </label>
+
             <div id="erros" class="lista-erros" hidden></div>
 
             <button type="submit" class="botao-primario">Sortear</button>
@@ -107,6 +118,7 @@ window.App.sorteioNomes = (function () {
       const quantidade = Number(form['quantidade-nomes'].value);
       const permiteRepeticao = form['permite-repeticao-nomes'].checked;
       const suspenseAtivo = form['modo-suspense-nomes'].checked;
+      const ocultarNomeAtivo = form['ocultar-nome-nomes'].checked;
 
       const erros = App.validate.validarSorteioNomes({ nomes, quantidade, permiteRepeticao });
 
@@ -128,15 +140,16 @@ window.App.sorteioNomes = (function () {
       // apenas a exibição na tela acontece aos poucos, conforme o usuário revela cada nome.
       const nomesSorteados = App.random.sortearItens(nomes, quantidade, permiteRepeticao);
 
-      iniciarRevelacao(resultadoEl, nomesSorteados, suspenseAtivo, painelConfig, btnAbrirConfig);
+      iniciarRevelacao(resultadoEl, nomesSorteados, suspenseAtivo, ocultarNomeAtivo, painelConfig, btnAbrirConfig);
     });
   }
 
-  function iniciarRevelacao(resultadoEl, itensSorteados, suspenseAtivo, painelConfig, btnAbrirConfig) {
+  function iniciarRevelacao(resultadoEl, itensSorteados, suspenseAtivo, ocultarNomeAtivo, painelConfig, btnAbrirConfig) {
     const estado = {
       itens: itensSorteados,
       revelados: [],
       suspense: suspenseAtivo,
+      ocultarNome: ocultarNomeAtivo,
       processando: false,
     };
 
@@ -193,15 +206,9 @@ window.App.sorteioNomes = (function () {
     }
 
     const proximoNome = estado.itens[estado.revelados.length];
-    estado.revelados.push(proximoNome);
+    estado.revelados.push({ nome: proximoNome, mostrado: !estado.ocultarNome });
 
-    palco.innerHTML = `<div class="nome-revelado nome-revelado--entrando">${escaparHtml(proximoNome)}</div>`;
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        const el = palco.querySelector('.nome-revelado');
-        if (el) el.classList.remove('nome-revelado--entrando');
-      });
-    });
+    renderizarPalco(resultadoEl, estado);
 
     atualizarListaRevelados(resultadoEl, estado);
     atualizarProgresso(resultadoEl, estado);
@@ -215,6 +222,45 @@ window.App.sorteioNomes = (function () {
     }
   }
 
+  // Antes de ser revelado, cada nome sorteado aparece apenas como um número
+  // (a posição em que foi sorteado), com um botão de olho ao lado da caixa
+  // para revelar o nome. Uma vez revelado, o nome fica visível para sempre
+  // (sem opção de escondê-lo novamente).
+  function renderizarPalco(resultadoEl, estado) {
+    const palco = resultadoEl.querySelector('#palco');
+    const item = estado.revelados[estado.revelados.length - 1];
+    const numeroOrdem = estado.revelados.length;
+
+    if (item.mostrado) {
+      palco.innerHTML = `<div class="nome-revelado nome-revelado--entrando">${escaparHtml(item.nome)}</div>`;
+    } else {
+      palco.innerHTML = `
+        <div class="palco-linha-revelacao">
+          <div class="numero-revelado numero-revelado--entrando">${numeroOrdem}</div>
+          <button type="button" class="botao-revelar-nome" aria-label="Revelar nome sorteado">
+            <svg class="icone-olho" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+      `;
+      palco.querySelector('.botao-revelar-nome').addEventListener('click', () => {
+        item.mostrado = true;
+        renderizarPalco(resultadoEl, estado);
+        atualizarListaRevelados(resultadoEl, estado);
+      });
+    }
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        palco.querySelectorAll('.nome-revelado--entrando, .numero-revelado--entrando').forEach((el) => {
+          el.classList.remove('nome-revelado--entrando', 'numero-revelado--entrando');
+        });
+      });
+    });
+  }
+
   function atualizarProgresso(resultadoEl, estado) {
     const el = resultadoEl.querySelector('#progresso');
     el.textContent = `${estado.revelados.length} de ${estado.itens.length} nomes revelados`;
@@ -223,9 +269,10 @@ window.App.sorteioNomes = (function () {
   function atualizarListaRevelados(resultadoEl, estado) {
     const chipsEl = resultadoEl.querySelector('#chips-revelados');
     chipsEl.innerHTML = estado.revelados
-      .map((nome, i) => {
+      .map((item, i) => {
         const ehUltimo = i === estado.revelados.length - 1;
-        return `<span class="chip ${ehUltimo ? 'chip--nova' : ''}">${escaparHtml(nome)}</span>`;
+        const texto = item.mostrado ? escaparHtml(item.nome) : `Nº ${i + 1}`;
+        return `<span class="chip ${ehUltimo ? 'chip--nova' : ''}">${texto}</span>`;
       })
       .join('');
   }
