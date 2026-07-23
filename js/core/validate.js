@@ -31,7 +31,7 @@ window.App.validate = (function () {
     const erros = [];
 
     if (nomes.length === 0) {
-      erros.push('Digite pelo menos um nome, um por linha.');
+      erros.push('Adicione pelo menos um nome, digitando na lista ou importando de uma planilha.');
     }
 
     if (!Number.isInteger(quantidade) || quantidade < 1) {

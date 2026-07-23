@@ -27,6 +27,43 @@ window.App.sorteioNomes = (function () {
     return nomes;
   }
 
+  // Remove duplicados de uma lista já pronta de nomes (comparação sem diferenciar
+  // maiúsculas/minúsculas e espaços extras, mantendo a primeira grafia encontrada).
+  function removerDuplicados(nomes) {
+    const vistos = new Set();
+    const unicos = [];
+    nomes.forEach((nome) => {
+      const nomeLimpo = nome.trim();
+      const chave = nomeLimpo.toLowerCase();
+      if (!nomeLimpo || vistos.has(chave)) return;
+      vistos.add(chave);
+      unicos.push(nomeLimpo);
+    });
+    return unicos;
+  }
+
+  // Nomes digitados manualmente que não são duplicata (exata, ignorando
+  // maiúsculas/minúsculas e espaços) de nenhum nome já validado da planilha.
+  function encontrarNomesAdicionadosManualmente(nomesPlanilhaValidos, textoManual) {
+    const vistos = new Set(nomesPlanilhaValidos.map((nome) => nome.toLowerCase()));
+    const adicionados = [];
+    processarListaNomes(textoManual).forEach((nome) => {
+      const chave = nome.toLowerCase();
+      if (vistos.has(chave)) return;
+      vistos.add(chave);
+      adicionados.push(nome);
+    });
+    return adicionados;
+  }
+
+  function combinarNomes(nomesPlanilhaValidos, textoManual) {
+    return nomesPlanilhaValidos.concat(encontrarNomesAdicionadosManualmente(nomesPlanilhaValidos, textoManual));
+  }
+
+  function pluralizar(quantidade, singular, plural) {
+    return quantidade === 1 ? singular : plural;
+  }
+
   function render(container) {
     container.innerHTML = `
       <a href="#/" class="link-voltar">← Voltar</a>
@@ -41,8 +78,17 @@ window.App.sorteioNomes = (function () {
           <button type="button" class="botao-fechar-config" id="btn-fechar-config-nomes" aria-label="Fechar configurações">✕</button>
           <form id="form-nomes" class="form-sorteio" novalidate>
             <div class="campo">
+              <label for="link-planilha">Link da planilha</label>
+              <div class="campo-linha-planilha">
+                <input type="url" id="link-planilha" placeholder="Cole aqui o link da planilha (opcional)">
+                <button type="button" class="botao-secundario botao-carregar-planilha" id="btn-carregar-planilha">Carregar</button>
+              </div>
+              <div class="status-planilha" id="status-planilha" hidden></div>
+            </div>
+
+            <div class="campo">
               <label for="lista-nomes">Lista de nomes</label>
-              <textarea id="lista-nomes" rows="8" placeholder="Digite um nome por linha" required></textarea>
+              <textarea id="lista-nomes" rows="8" placeholder="Digite um nome por linha"></textarea>
             </div>
 
             <div class="campo">
@@ -94,6 +140,19 @@ window.App.sorteioNomes = (function () {
       </div>
 
       <button type="button" class="botao-config-flutuante" id="btn-abrir-config-nomes" hidden aria-label="Abrir configurações do sorteio">⚙️</button>
+
+      <dialog id="modal-nomes-planilha" class="modal-nomes-planilha">
+        <button type="button" class="botao-fechar-modal" id="btn-fechar-modal-planilha" aria-label="Fechar">✕</button>
+        <div class="modal-nomes-planilha__corpo">
+          <div class="modal-planilha-resumo" id="modal-planilha-resumo"></div>
+
+          <h2>Nomes importados da planilha</h2>
+          <ul class="modal-nomes-planilha__lista" id="lista-nomes-planilha-modal"></ul>
+
+          <h2>Nomes adicionados</h2>
+          <ul class="modal-nomes-planilha__lista" id="lista-nomes-adicionados-modal"></ul>
+        </div>
+      </dialog>
     `;
 
     const form = container.querySelector('#form-nomes');
@@ -102,6 +161,15 @@ window.App.sorteioNomes = (function () {
     const painelConfig = container.querySelector('#painel-config-nomes');
     const btnAbrirConfig = container.querySelector('#btn-abrir-config-nomes');
     const btnFecharConfig = container.querySelector('#btn-fechar-config-nomes');
+    const inputLinkPlanilha = container.querySelector('#link-planilha');
+    const btnCarregarPlanilha = container.querySelector('#btn-carregar-planilha');
+    const statusPlanilhaEl = container.querySelector('#status-planilha');
+    const modalPlanilha = container.querySelector('#modal-nomes-planilha');
+    const btnFecharModalPlanilha = container.querySelector('#btn-fechar-modal-planilha');
+
+    let nomesPlanilhaAtual = []; // já sem duplicados
+    let nomesPlanilhaTotalBruto = 0; // total original importado, antes de remover duplicados
+    let tokenCarregamentoPlanilha = 0;
 
     btnAbrirConfig.addEventListener('click', () => {
       painelConfig.showModal();
@@ -111,10 +179,79 @@ window.App.sorteioNomes = (function () {
       painelConfig.close();
     });
 
+    btnFecharModalPlanilha.addEventListener('click', () => {
+      modalPlanilha.close();
+    });
+
+    function abrirModalNomesPlanilha() {
+      const nomesAdicionados = encontrarNomesAdicionadosManualmente(nomesPlanilhaAtual, form['lista-nomes'].value);
+
+      const resumoEl = container.querySelector('#modal-planilha-resumo');
+      resumoEl.innerHTML = `
+        <p>${nomesPlanilhaTotalBruto} ${pluralizar(nomesPlanilhaTotalBruto, 'nome carregado', 'nomes carregados')} da planilha</p>
+        <p>${nomesPlanilhaAtual.length} ${pluralizar(nomesPlanilhaAtual.length, 'nome válido', 'nomes válidos')} (retirando nomes duplicados)</p>
+        <p>${nomesAdicionados.length} ${pluralizar(nomesAdicionados.length, 'nome adicionado', 'nomes adicionados')} da lista de nomes</p>
+      `;
+
+      const listaPlanilhaEl = container.querySelector('#lista-nomes-planilha-modal');
+      listaPlanilhaEl.innerHTML = nomesPlanilhaAtual
+        .map((nome, i) => `<li>${i + 1} - ${escaparHtml(nome)}</li>`)
+        .join('');
+
+      const listaAdicionadosEl = container.querySelector('#lista-nomes-adicionados-modal');
+      listaAdicionadosEl.innerHTML = nomesAdicionados.length
+        ? nomesAdicionados.map((nome, i) => `<li>${i + 1} - ${escaparHtml(nome)}</li>`).join('')
+        : '<li class="modal-nomes-planilha__vazio">Nenhum nome adicionado manualmente</li>';
+
+      modalPlanilha.showModal();
+    }
+
+    async function carregarPlanilha() {
+      const link = inputLinkPlanilha.value.trim();
+      const token = ++tokenCarregamentoPlanilha;
+
+      if (!link) {
+        nomesPlanilhaAtual = [];
+        nomesPlanilhaTotalBruto = 0;
+        statusPlanilhaEl.hidden = true;
+        statusPlanilhaEl.className = 'status-planilha';
+        statusPlanilhaEl.innerHTML = '';
+        return;
+      }
+
+      statusPlanilhaEl.hidden = false;
+      statusPlanilhaEl.className = 'status-planilha';
+      statusPlanilhaEl.textContent = 'Carregando planilha...';
+
+      try {
+        const nomesBrutos = await App.planilha.importarPlanilha(link);
+        if (token !== tokenCarregamentoPlanilha) return;
+
+        nomesPlanilhaTotalBruto = nomesBrutos.length;
+        nomesPlanilhaAtual = removerDuplicados(nomesBrutos);
+
+        statusPlanilhaEl.className = 'status-planilha';
+        statusPlanilhaEl.innerHTML = `
+          <span>${nomesPlanilhaTotalBruto} ${pluralizar(nomesPlanilhaTotalBruto, 'nome carregado', 'nomes carregados')} da planilha</span>
+          <button type="button" class="status-planilha__acao" id="btn-ver-nomes-planilha">Visualizar nomes</button>
+        `;
+        statusPlanilhaEl.querySelector('#btn-ver-nomes-planilha').addEventListener('click', abrirModalNomesPlanilha);
+      } catch (erro) {
+        if (token !== tokenCarregamentoPlanilha) return;
+        nomesPlanilhaAtual = [];
+        nomesPlanilhaTotalBruto = 0;
+        statusPlanilhaEl.className = 'status-planilha status-planilha--erro';
+        statusPlanilhaEl.textContent = erro.message;
+      }
+    }
+
+    inputLinkPlanilha.addEventListener('change', carregarPlanilha);
+    btnCarregarPlanilha.addEventListener('click', carregarPlanilha);
+
     form.addEventListener('submit', (evento) => {
       evento.preventDefault();
 
-      const nomes = processarListaNomes(form['lista-nomes'].value);
+      const nomes = combinarNomes(nomesPlanilhaAtual, form['lista-nomes'].value);
       const quantidade = Number(form['quantidade-nomes'].value);
       const permiteRepeticao = form['permite-repeticao-nomes'].checked;
       const suspenseAtivo = form['modo-suspense-nomes'].checked;

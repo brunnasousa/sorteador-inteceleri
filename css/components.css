@@ -323,6 +323,171 @@
   box-shadow: var(--anel-foco);
 }
 
+.campo input[type="url"] {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-size: 1rem;
+  width: 100%;
+  min-height: 46px;
+  min-width: 0;
+}
+
+.campo input[type="url"]:focus {
+  outline: none;
+  border-color: var(--cor-primaria);
+  box-shadow: var(--anel-foco);
+}
+
+.campo-linha-planilha {
+  display: flex;
+  gap: 8px;
+}
+
+.campo-linha-planilha input {
+  flex: 1;
+}
+
+.campo-linha-planilha .botao-carregar-planilha {
+  flex: none;
+  padding: 0 18px;
+}
+
+.status-planilha {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--cor-texto-suave);
+}
+
+.status-planilha--erro {
+  color: var(--cor-erro);
+}
+
+.status-planilha__acao {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--cor-primaria);
+  font-size: inherit;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.status-planilha__acao:hover {
+  color: var(--cor-primaria-forte);
+}
+
+/* Modal com o resumo da importação e as listas de nomes da planilha e
+   adicionados manualmente. O botão de fechar fica fixo (position: absolute
+   relativo ao dialog); só o corpo, com o resumo e as duas listas, rola
+   quando o conteúdo é grande — por isso o dialog em si não usa flexbox
+   (child de flex/grid exige min-height:0 para conseguir encolher e rolar;
+   um bloco comum com max-height + overflow não tem essa pegadinha). */
+.modal-nomes-planilha {
+  position: relative;
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 96px);
+  margin: auto;
+  padding: 22px 20px 20px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: inherit;
+  box-shadow: var(--sombra-forte);
+}
+
+.modal-nomes-planilha::backdrop {
+  background: rgba(12, 13, 24, 0.6);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.modal-nomes-planilha__corpo {
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+}
+
+.modal-planilha-resumo {
+  margin: 0 0 18px;
+  padding: 10px 34px 10px 12px;
+  border-radius: 10px;
+  background: var(--cor-fundo);
+  color: var(--cor-texto-suave);
+  font-size: 0.85rem;
+}
+
+.modal-planilha-resumo p {
+  margin: 2px 0;
+}
+
+.modal-nomes-planilha h2 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.modal-nomes-planilha h2:not(:first-of-type) {
+  margin-top: 22px;
+}
+
+.modal-nomes-planilha__lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.92rem;
+}
+
+.modal-nomes-planilha__lista li {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--cor-fundo);
+}
+
+.modal-nomes-planilha__vazio {
+  color: var(--cor-texto-suave);
+  font-style: italic;
+  background: transparent !important;
+}
+
+.botao-fechar-modal {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-superficie);
+  color: var(--cor-texto-suave);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.botao-fechar-modal:hover {
+  color: var(--cor-texto);
+  border-color: var(--cor-primaria);
+}
+
+.botao-fechar-modal:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
+}
+
 .campo-grupo {
   display: grid;
   grid-template-columns: 1fr 1fr;

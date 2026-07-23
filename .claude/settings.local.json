@@ -29,7 +29,8 @@
       "Bash(chromium-cli --session sorteador)",
       "Bash(node -e \"require.resolve\\('playwright'\\)\")",
       "PowerShell(Get-Command node, npx -ErrorAction SilentlyContinue)",
-      "Bash(lsof -ti:8123 -sTCP:LISTEN)"
+      "Bash(lsof -ti:8123 -sTCP:LISTEN)",
+      "Bash(python3 -c ' *)"
     ]
   }
 }
