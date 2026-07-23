@@ -183,6 +183,7 @@
 }
 
 .painel-config:modal {
+  position: relative;
   margin: auto;
   width: min(480px, calc(100vw - 32px));
   max-height: calc(100vh - 64px);
@@ -193,6 +194,43 @@
   background: rgba(12, 13, 24, 0.6);
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
+}
+
+/* Botão de fechar (✕) do painel de configurações: só faz sentido quando o
+   <dialog> está aberto como modal de verdade (via botão de engrenagem),
+   já que nesse caso o Esc é a única outra forma de fechar. No estado
+   inicial (inline, não-modal) ele fica escondido. */
+.botao-fechar-config {
+  display: none;
+}
+
+.painel-config:modal .botao-fechar-config {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-superficie);
+  color: var(--cor-texto-suave);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.painel-config:modal .botao-fechar-config:hover {
+  color: var(--cor-texto);
+  border-color: var(--cor-primaria);
+}
+
+.painel-config:modal .botao-fechar-config:focus-visible {
+  outline: none;
+  box-shadow: var(--anel-foco);
 }
 
 .botao-config-flutuante {

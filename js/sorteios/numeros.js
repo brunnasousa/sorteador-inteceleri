@@ -7,15 +7,16 @@ window.App.sorteioNumeros = (function () {
 
   function render(container) {
     container.innerHTML = `
-      <div class="cabecalho-pagina">
-        ${App.marca.renderLogo()}
-      </div>
       <a href="#/" class="link-voltar">← Voltar</a>
       <h1 class="titulo-sorteio">🔢 Sorteio de Números</h1>
       <p class="descricao-sorteio">Escolha quantos números sortear e o intervalo desejado.</p>
+      <div class="cabecalho-pagina">
+        ${App.marca.renderLogo()}
+      </div>
 
       <div class="layout-sorteio">
         <dialog id="painel-config-numeros" class="painel-config" open>
+          <button type="button" class="botao-fechar-config" id="btn-fechar-config-numeros" aria-label="Fechar configurações">✕</button>
           <form id="form-numeros" class="form-sorteio" novalidate>
             <div class="campo">
               <label for="quantidade">Quantidade de números a sortear</label>
@@ -73,9 +74,14 @@ window.App.sorteioNumeros = (function () {
     const resultadoEl = container.querySelector('#resultado');
     const painelConfig = container.querySelector('#painel-config-numeros');
     const btnAbrirConfig = container.querySelector('#btn-abrir-config-numeros');
+    const btnFecharConfig = container.querySelector('#btn-fechar-config-numeros');
 
     btnAbrirConfig.addEventListener('click', () => {
       painelConfig.showModal();
+    });
+
+    btnFecharConfig.addEventListener('click', () => {
+      painelConfig.close();
     });
 
     form.addEventListener('submit', (evento) => {
