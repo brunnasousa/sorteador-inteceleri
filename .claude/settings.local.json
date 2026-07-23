@@ -13,7 +13,19 @@
       "Bash(mkdir -p ~/.claude/skills/frontend-design)",
       "Bash(curl -s \"https://raw.githubusercontent.com/anthropics/claude-code/main/plugins/frontend-design/skills/frontend-design/SKILL.md\" -o ~/.claude/skills/frontend-design/SKILL.md)",
       "Read(//c/Users/brunna/.claude/skills/frontend-design/**)",
-      "Bash(curl -s \"https://api.github.com/repos/anthropics/claude-code/contents/\")"
+      "Bash(curl -s \"https://api.github.com/repos/anthropics/claude-code/contents/\")",
+      "Bash(py --version)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(gh auth *)",
+      "Bash(git ls-remote *)",
+      "PowerShell($g = Get-Command gh -ErrorAction SilentlyContinue; if \\($g\\) { \"gh: $\\($g.Source\\)\"; gh auth status } else { \"gh NOT FOUND\" })",
+      "Bash(git push *)",
+      "Bash(npm init *)",
+      "Bash(npm install *)",
+      "Bash(node test.js)",
+      "Bash(lsof -ti:8080 -sTCP:LISTEN)",
+      "Bash(xargs -r kill)"
     ]
   }
 }

@@ -15,7 +15,7 @@ window.App.sorteioNumeros = (function () {
       <p class="descricao-sorteio">Escolha quantos números sortear e o intervalo desejado.</p>
 
       <div class="layout-sorteio">
-        <div class="coluna-config">
+        <dialog id="painel-config-numeros" class="painel-config" open>
           <form id="form-numeros" class="form-sorteio" novalidate>
             <div class="campo">
               <label for="quantidade">Quantidade de números a sortear</label>
@@ -58,17 +58,25 @@ window.App.sorteioNumeros = (function () {
 
             <button type="submit" class="botao-primario">Sortear</button>
           </form>
-        </div>
+        </dialog>
 
         <div class="coluna-resultado">
           <div id="resultado" class="resultado" hidden></div>
         </div>
       </div>
+
+      <button type="button" class="botao-config-flutuante" id="btn-abrir-config-numeros" hidden aria-label="Abrir configurações do sorteio">⚙️</button>
     `;
 
     const form = container.querySelector('#form-numeros');
     const errosEl = container.querySelector('#erros');
     const resultadoEl = container.querySelector('#resultado');
+    const painelConfig = container.querySelector('#painel-config-numeros');
+    const btnAbrirConfig = container.querySelector('#btn-abrir-config-numeros');
+
+    btnAbrirConfig.addEventListener('click', () => {
+      painelConfig.showModal();
+    });
 
     form.addEventListener('submit', (evento) => {
       evento.preventDefault();
@@ -89,6 +97,11 @@ window.App.sorteioNumeros = (function () {
       }
 
       errosEl.hidden = true;
+
+      // Sorteio iniciado: o painel de configurações sai do centro (fecha o dialog)
+      // e o botão de engrenagem passa a permitir reabri-lo como modal.
+      painelConfig.close();
+      btnAbrirConfig.hidden = false;
 
       // O sorteio inteiro é calculado de uma vez (mesmo motor criptograficamente seguro);
       // apenas a exibição na tela acontece aos poucos, conforme o usuário revela cada número.
